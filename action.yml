@@ -1,0 +1,94 @@
+name: agentci
+description: Run LLM agent regression scenarios, compare with a baseline and comment on the pull request
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  scenarios:
+    description: Scenario files or directories (space-separated)
+    required: true
+  target:
+    description: module:function that runs the agent (optional if set in the scenario files)
+    required: false
+    default: ""
+  baseline:
+    description: Baseline report committed to the repository
+    required: false
+    default: .agentci/baseline.json
+  judge:
+    description: groq:<model> or anthropic:<model>
+    required: false
+    default: ""
+  fail-on:
+    description: regression, budget or never
+    required: false
+    default: regression
+  comment:
+    description: Post the report as a pull request comment (needs pull-requests write permission)
+    required: false
+    default: "true"
+  agentci-version:
+    description: pip requirement for agentci
+    required: false
+    default: "agentci @ git+https://github.com/sidd-24/agent-regression-ci@main"
+
+outputs:
+  failed:
+    description: Number of scenarios that failed in this run
+    value: ${{ steps.compare.outputs.failed }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install agentci
+      shell: bash
+      run: pip install "${{ inputs.agentci-version }}"
+
+    - name: Run scenarios
+      shell: bash
+      run: |
+        args=()
+        [ -n "${{ inputs.target }}" ] && args+=(--target "${{ inputs.target }}")
+        [ -n "${{ inputs.judge }}" ] && args+=(--judge "${{ inputs.judge }}")
+        agentci run ${{ inputs.scenarios }} "${args[@]}" --out agentci-report.json --md agentci-report.md --no-fail
+
+    - name: Compare with baseline
+      id: compare
+      shell: bash
+      run: |
+        if [ -f "${{ inputs.baseline }}" ]; then
+          set +e
+          agentci compare "${{ inputs.baseline }}" agentci-report.json --md agentci-comment.md --fail-on "${{ inputs.fail-on }}"
+          status=$?
+          set -e
+        else
+          echo "No baseline at ${{ inputs.baseline }}; reporting this run only."
+          cp agentci-report.md agentci-comment.md
+          status=0
+        fi
+        python -c "import json;print('failed=' + str(sum(1 for s in json.load(open('agentci-report.json'))['scenarios'] if not s['passed'])))" >> "$GITHUB_OUTPUT"
+        cat agentci-comment.md >> "$GITHUB_STEP_SUMMARY"
+        echo "status=$status" >> "$GITHUB_OUTPUT"
+
+    - name: Comment on pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        # update the previous report comment if there is one, otherwise create it
+        gh pr comment "${{ github.event.pull_request.number }}" --body-file agentci-comment.md --edit-last 2>/dev/null           || gh pr comment "${{ github.event.pull_request.number }}" --body-file agentci-comment.md
+
+    - name: Upload report
+      uses: actions/upload-artifact@v4
+      with:
+        name: agentci-report
+        path: |
+          agentci-report.json
+          agentci-comment.md
+
+    - name: Fail on regression
+      if: steps.compare.outputs.status != '0'
+      shell: bash
+      run: exit 1
