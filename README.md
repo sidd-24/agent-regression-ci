@@ -8,10 +8,6 @@ When you change an agent's prompt or model, it can quietly stop doing something 
 
 agentci runs the agent against scenarios written in YAML, several times each, and compares the result with a saved baseline. On a pull request it posts a comment that lists what got worse.
 
-## Demo
-
-<!-- DEMO -->
-
 ## Scenarios
 
 ```yaml
