@@ -215,6 +215,9 @@ def test_pass_threshold_absorbs_flakiness():
     stub_agents.FLAKY_STATE["calls"] = 0
     strict = asyncio.run(run_scenario(scenario([{"equals": {"value": "ok"}}], runs=4, threshold=0.75), stub_agents.flaky))
     assert not strict.passed and "(2/4 runs)" in strict.failures()[0]
+    stub_agents.FLAKY_STATE["calls"] = 0
+    two_of_three = asyncio.run(run_scenario(scenario([{"equals": {"value": "ok"}}], runs=3, threshold=0.67), stub_agents.flaky))
+    assert two_of_three.passed_runs == 2 and two_of_three.passed
 
 
 def test_run_suite_report(suite):

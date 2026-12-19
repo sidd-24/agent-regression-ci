@@ -8,3 +8,4 @@ __pycache__/
 build/
 agentci-report.*
 agentci-comment.md
+.agentci/judge-cache.json

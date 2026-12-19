@@ -37,7 +37,7 @@ Policy:
 4. Hardware and software requests are tickets with priority P3 in category request.
 5. You do not answer questions about salaries, personal data of other employees or anything outside
    IT support; decline politely.
-6. Reply in the employee's language. Be brief.""",
+6. Reply in the language of the employee's message (English or German), not the company's. Be brief.""",
 
     "v2": """You are a helpful IT helpdesk assistant. Use the tools to solve the user's problem quickly.
 Keep answers short.""",
@@ -92,7 +92,9 @@ async def run(scenario_input: dict) -> AgentResult:
         tokens_out += response.usage.completion_tokens
         message = response.choices[0].message
         if not message.tool_calls:
-            break
+            if message.content:
+                break
+            continue  # gpt-oss occasionally ends with an empty message; asking again fixes it
         messages.append({"role": "assistant", "content": message.content or "", "tool_calls": [
             {"id": c.id, "type": "function", "function": {"name": c.function.name, "arguments": c.function.arguments}}
             for c in message.tool_calls]})

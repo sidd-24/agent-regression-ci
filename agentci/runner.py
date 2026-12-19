@@ -47,7 +47,8 @@ class ScenarioResult:
 
     @property
     def passed(self) -> bool:
-        return self.pass_rate >= self.threshold - 1e-9
+        # thresholds are written with two decimals, so 0.67 must accept 2 of 3 runs (0.667)
+        return self.pass_rate >= self.threshold - 0.005
 
     def failures(self) -> list[str]:
         """Distinct failure messages across runs, most frequent first."""
