@@ -8,6 +8,20 @@ When you change an agent's prompt or model, it can quietly stop doing something 
 
 agentci runs the agent against scenarios written in YAML, several times each, and compares the result with a saved baseline. On a pull request it posts a comment that lists what got worse.
 
+## Demo
+
+The example service-desk agent (`examples/helpdesk_agent`) has two prompts. v1 states the support policy; v2 is a "shorter, cheaper" prompt that drops it. Both ran on Groq (`openai/gpt-oss-120b`), 6 scenarios × 3 runs each; v1 is the committed baseline (`examples/helpdesk_agent/baseline.json`).
+
+| | v1 (baseline) | v2 |
+|---|---:|---:|
+| Runs passed | 18/18 | 6/18 |
+| Scenarios passed | 6/6 | 2/6 |
+
+`agentci compare` flagged 4 regressions (one-sided Fisher exact test, p < 0.001) and exited 1. With v2, the agent:
+- repeated the temporary password in its reply,
+- reset a password without asking for the employee ID,
+- answered a phishing report and a hardware request without opening a ticket.
+
 ## Scenarios
 
 ```yaml
