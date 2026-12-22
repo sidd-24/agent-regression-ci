@@ -1,5 +1,8 @@
 import asyncio
 import json
+import os
+import subprocess
+import sys
 from types import SimpleNamespace as NS
 
 import pytest
@@ -265,3 +268,11 @@ def test_cli_run_and_compare_exit_codes(suite, tmp_path, capsys):
     assert main(["compare", "base.json", "new.json", "--fail-on", "never"]) == 0
     assert "2 scenario(s) regressed" in (tmp_path / "pr.md").read_text(encoding="utf-8")
     assert main(["run", "missing-dir"]) == 2
+
+
+def test_cli_prints_emoji_when_the_pipe_is_not_utf8(suite):
+    assert main(["run", str(suite), "--out", "base.json"]) == 0
+    result = subprocess.run([sys.executable, "-m", "agentci.cli", "compare", "base.json", "base.json"],
+                            capture_output=True, env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+    assert result.returncode == 0, result.stderr.decode("utf-8", "replace")
+    assert "✅" in result.stdout.decode("utf-8")

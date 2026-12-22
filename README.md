@@ -88,7 +88,7 @@ agentci/
   cli.py          agentci run / compare
 action.yml        GitHub Action
 examples/helpdesk_agent/   demo agent with two prompt versions
-tests/            41 tests, no API key needed
+tests/            42 tests, no API key needed
 ```
 
 ## Limitations

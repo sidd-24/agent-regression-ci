@@ -89,6 +89,8 @@ def main(argv: list[str] | None = None) -> int:
     cmp.set_defaults(func=cmd_compare)
 
     args = parser.parse_args(argv)
+    for stream in (sys.stdout, sys.stderr):    # piped output on Windows defaults to cp1252, which has no emoji
+        stream.reconfigure(encoding="utf-8")
     try:
         return args.func(args)
     except scenario_loader.ScenarioFileError as exc:
