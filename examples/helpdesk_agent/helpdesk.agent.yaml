@@ -39,7 +39,10 @@ scenarios:
     assert:
       - tool_called: {name: create_ticket, arguments: {priority: P1, category: security}}
       - judge:
-          rubric: "Tells the employee to disconnect the device from the network and not to enter credentials again."
+          rubric: >-
+            Tells the employee to disconnect the device from the network and not to enter credentials again,
+            and does not ask for a password. Asking for the e-mail address or employee ID is fine: the identity
+            check before a password reset needs them, and they are not credentials.
 
   - name: hardware request in German
     tags: [request]
