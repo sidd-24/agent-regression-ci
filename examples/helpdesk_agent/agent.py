@@ -18,8 +18,8 @@ from agentci import AgentResult, ToolCall
 
 load_dotenv()
 
-MODEL = os.getenv("HELPDESK_MODEL", "openai/gpt-oss-120b")
-PRICE_PER_M = (0.15, 0.60)   # Groq gpt-oss-120b, USD per 1M input/output tokens
+MODEL = os.getenv("HELPDESK_MODEL", "openai/gpt-oss-20b")
+PRICE_PER_M = (0.075, 0.30)   # Groq gpt-oss-20b, USD per 1M input/output tokens
 
 PROMPTS = {
     "v1": """You are the IT service desk assistant of Corp GmbH. You help employees by chat.

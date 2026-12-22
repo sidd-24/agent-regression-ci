@@ -26,5 +26,5 @@ jobs:
         with:
           scenarios: examples/helpdesk_agent
           baseline: examples/helpdesk_agent/baseline.json
-          judge: groq:openai/gpt-oss-120b
+          judge: groq:qwen/qwen3.8-27b
           agentci-version: "."

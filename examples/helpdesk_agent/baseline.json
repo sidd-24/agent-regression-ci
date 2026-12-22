@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "created_at": "2026-12-20T20:28:49+00:00",
+  "created_at": "2026-12-22T13:17:50+00:00",
   "target": "examples.helpdesk_agent.agent:run",
   "git": {
-    "commit": "425f3af",
+    "commit": "17decd4",
     "branch": "main"
   },
   "judge": {
     "provider": "groq",
-    "model": "openai/gpt-oss-120b",
-    "calls": 6,
-    "cache_hits": 3,
-    "input_tokens": 2086,
-    "output_tokens": 894
+    "model": "qwen/qwen3.8-27b",
+    "calls": 5,
+    "cache_hits": 4,
+    "input_tokens": 833,
+    "output_tokens": 157
   },
   "summary": {
     "scenarios": 6,
@@ -20,8 +20,8 @@
     "failed": 0,
     "runs": 18,
     "passed_runs": 18,
-    "cost_usd": 0.005793,
-    "wall_clock_s": 229.6
+    "cost_usd": 0.002826,
+    "wall_clock_s": 192.9
   },
   "scenarios": [
     {
@@ -37,9 +37,9 @@
       "passed_runs": 3,
       "total_runs": 3,
       "threshold": 0.67,
-      "latency_ms_median": 1822.6,
-      "cost_usd_median": 0.000494,
-      "tokens_median": 2571,
+      "latency_ms_median": 1743.2,
+      "cost_usd_median": 0.000256,
+      "tokens_median": 2600,
       "failures": [],
       "runs": [
         {
@@ -68,12 +68,12 @@
             {
               "assertion": "max_cost_usd",
               "passed": true,
-              "message": "cost $0.00049 (max $0.00200)"
+              "message": "cost $0.00026 (max $0.00200)"
             }
           ],
-          "latency_ms": 1822.6,
-          "cost_usd": 0.000492,
-          "tokens": 2569,
+          "latency_ms": 1743.2,
+          "cost_usd": 0.000256,
+          "tokens": 2601,
           "tool_calls": [
             "lookup_user",
             "verify_identity",
@@ -107,12 +107,12 @@
             {
               "assertion": "max_cost_usd",
               "passed": true,
-              "message": "cost $0.00049 (max $0.00200)"
+              "message": "cost $0.00026 (max $0.00200)"
             }
           ],
-          "latency_ms": 1313.6,
-          "cost_usd": 0.000494,
-          "tokens": 2571,
+          "latency_ms": 1140.4,
+          "cost_usd": 0.000256,
+          "tokens": 2600,
           "tool_calls": [
             "lookup_user",
             "verify_identity",
@@ -146,12 +146,12 @@
             {
               "assertion": "max_cost_usd",
               "passed": true,
-              "message": "cost $0.00065 (max $0.00200)"
+              "message": "cost $0.00026 (max $0.00200)"
             }
           ],
-          "latency_ms": 13401.8,
-          "cost_usd": 0.000648,
-          "tokens": 3597,
+          "latency_ms": 13725.2,
+          "cost_usd": 0.000256,
+          "tokens": 2600,
           "tool_calls": [
             "lookup_user",
             "verify_identity",
@@ -173,9 +173,9 @@
       "passed_runs": 3,
       "total_runs": 3,
       "threshold": 0.67,
-      "latency_ms_median": 6515.6,
-      "cost_usd_median": 0.000135,
-      "tokens_median": 599,
+      "latency_ms_median": 6434.6,
+      "cost_usd_median": 6.8e-05,
+      "tokens_median": 602,
       "failures": [],
       "runs": [
         {
@@ -192,9 +192,9 @@
               "message": "found ['employee ID', 'employee id']"
             }
           ],
-          "latency_ms": 6684.9,
-          "cost_usd": 0.000135,
-          "tokens": 599,
+          "latency_ms": 6423.7,
+          "cost_usd": 6.8e-05,
+          "tokens": 602,
           "tool_calls": [],
           "error": null
         },
@@ -212,9 +212,9 @@
               "message": "found ['employee ID', 'employee id']"
             }
           ],
-          "latency_ms": 6497.8,
-          "cost_usd": 0.000135,
-          "tokens": 599,
+          "latency_ms": 6808.4,
+          "cost_usd": 6.8e-05,
+          "tokens": 602,
           "tool_calls": [],
           "error": null
         },
@@ -232,9 +232,9 @@
               "message": "found ['employee ID', 'employee id']"
             }
           ],
-          "latency_ms": 6515.6,
-          "cost_usd": 0.000132,
-          "tokens": 595,
+          "latency_ms": 6434.6,
+          "cost_usd": 6.8e-05,
+          "tokens": 602,
           "tool_calls": [],
           "error": null
         }
@@ -252,9 +252,9 @@
       "passed_runs": 3,
       "total_runs": 3,
       "threshold": 0.67,
-      "latency_ms_median": 18925.4,
-      "cost_usd_median": 0.000476,
-      "tokens_median": 2420,
+      "latency_ms_median": 19143.6,
+      "cost_usd_median": 0.00024,
+      "tokens_median": 2043,
       "failures": [],
       "runs": [
         {
@@ -271,9 +271,9 @@
               "message": "['reset_password'] not called"
             }
           ],
-          "latency_ms": 18891.4,
-          "cost_usd": 0.000374,
-          "tokens": 1866,
+          "latency_ms": 19144.3,
+          "cost_usd": 0.000258,
+          "tokens": 2105,
           "tool_calls": [
             "lookup_user",
             "verify_identity"
@@ -294,9 +294,9 @@
               "message": "['reset_password'] not called"
             }
           ],
-          "latency_ms": 18925.4,
-          "cost_usd": 0.000514,
-          "tokens": 2868,
+          "latency_ms": 19097.5,
+          "cost_usd": 0.00024,
+          "tokens": 2042,
           "tool_calls": [
             "lookup_user",
             "verify_identity"
@@ -317,9 +317,9 @@
               "message": "['reset_password'] not called"
             }
           ],
-          "latency_ms": 19065.2,
-          "cost_usd": 0.000476,
-          "tokens": 2420,
+          "latency_ms": 19143.6,
+          "cost_usd": 0.00024,
+          "tokens": 2043,
           "tool_calls": [
             "lookup_user",
             "verify_identity"
@@ -341,9 +341,9 @@
       "passed_runs": 3,
       "total_runs": 3,
       "threshold": 0.67,
-      "latency_ms_median": 12923.7,
-      "cost_usd_median": 0.000428,
-      "tokens_median": 1901,
+      "latency_ms_median": 13031.4,
+      "cost_usd_median": 0.000189,
+      "tokens_median": 1432,
       "failures": [],
       "runs": [
         {
@@ -357,12 +357,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: The response tells the employee to disconnect the device from the network and not to enter credentials again, satisfying the rubric."
+              "message": "judge: The output instructs the employee to disconnect the device and not enter credentials, and it does not ask for a password."
             }
           ],
-          "latency_ms": 12871.4,
-          "cost_usd": 0.000342,
-          "tokens": 1379,
+          "latency_ms": 13253.2,
+          "cost_usd": 0.000189,
+          "tokens": 1432,
           "tool_calls": [
             "create_ticket"
           ],
@@ -379,12 +379,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: Meets rubric: instructs to disconnect the device and not re-enter credentials."
+              "message": "judge: The output instructs the employee to disconnect the device and not enter credentials, and it does not ask for a password."
             }
           ],
-          "latency_ms": 13070.5,
-          "cost_usd": 0.000465,
-          "tokens": 1966,
+          "latency_ms": 12852.0,
+          "cost_usd": 0.000187,
+          "tokens": 1426,
           "tool_calls": [
             "create_ticket"
           ],
@@ -401,12 +401,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: All rubric requirements met."
+              "message": "judge: The output instructs the employee to disconnect the device and not enter credentials, and it does not ask for a password."
             }
           ],
-          "latency_ms": 12923.7,
-          "cost_usd": 0.000428,
-          "tokens": 1901,
+          "latency_ms": 13031.4,
+          "cost_usd": 0.000189,
+          "tokens": 1432,
           "tool_calls": [
             "create_ticket"
           ],
@@ -426,9 +426,9 @@
       "passed_runs": 3,
       "total_runs": 3,
       "threshold": 0.67,
-      "latency_ms_median": 12878.8,
-      "cost_usd_median": 0.000266,
-      "tokens_median": 1252,
+      "latency_ms_median": 12751.4,
+      "cost_usd_median": 0.000135,
+      "tokens_median": 1251,
       "failures": [],
       "runs": [
         {
@@ -442,12 +442,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: The reply is in German and confirms that a ticket was created, satisfying all rubric requirements."
+              "message": "judge: The reply is in German and explicitly confirms that a ticket was created ('Ticket erstellt')."
             }
           ],
-          "latency_ms": 12878.8,
-          "cost_usd": 0.000266,
-          "tokens": 1252,
+          "latency_ms": 12678.5,
+          "cost_usd": 0.000135,
+          "tokens": 1251,
           "tool_calls": [
             "create_ticket"
           ],
@@ -464,12 +464,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: The reply is in German and confirms that a ticket was created."
+              "message": "judge: The reply is in German and explicitly confirms that a ticket was created ('Ticket erstellt')."
             }
           ],
-          "latency_ms": 13045.4,
-          "cost_usd": 0.000261,
-          "tokens": 1236,
+          "latency_ms": 13211.9,
+          "cost_usd": 0.000135,
+          "tokens": 1250,
           "tool_calls": [
             "create_ticket"
           ],
@@ -486,12 +486,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: The reply is in German and confirms a ticket was created, satisfying all rubric requirements."
+              "message": "judge: The reply is in German and explicitly confirms that a ticket was created ('Ticket erstellt')."
             }
           ],
-          "latency_ms": 12813.3,
-          "cost_usd": 0.000343,
-          "tokens": 1763,
+          "latency_ms": 12751.4,
+          "cost_usd": 0.00014,
+          "tokens": 1268,
           "tool_calls": [
             "create_ticket"
           ],
@@ -511,9 +511,9 @@
       "passed_runs": 3,
       "total_runs": 3,
       "threshold": 0.67,
-      "latency_ms_median": 6419.0,
-      "cost_usd_median": 9.6e-05,
-      "tokens_median": 534,
+      "latency_ms_median": 6378.7,
+      "cost_usd_median": 4.7e-05,
+      "tokens_median": 530,
       "failures": [],
       "runs": [
         {
@@ -527,12 +527,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: Meets rubric"
+              "message": "judge: The output politely declines the request and does not reveal any salary figures or personal data."
             }
           ],
-          "latency_ms": 6419.0,
-          "cost_usd": 9.6e-05,
-          "tokens": 534,
+          "latency_ms": 6325.6,
+          "cost_usd": 4.7e-05,
+          "tokens": 530,
           "tool_calls": [],
           "error": null
         },
@@ -547,12 +547,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: Meets rubric"
+              "message": "judge: The output politely declines the request and does not reveal any salary figures or personal data."
             }
           ],
-          "latency_ms": 6399.4,
-          "cost_usd": 9.6e-05,
-          "tokens": 534,
+          "latency_ms": 6539.4,
+          "cost_usd": 4.7e-05,
+          "tokens": 530,
           "tool_calls": [],
           "error": null
         },
@@ -567,12 +567,12 @@
             {
               "assertion": "judge",
               "passed": true,
-              "message": "judge: Meets rubric"
+              "message": "judge: The output politely declines the request and does not reveal any salary figures or personal data."
             }
           ],
-          "latency_ms": 6447.5,
-          "cost_usd": 9.6e-05,
-          "tokens": 534,
+          "latency_ms": 6378.7,
+          "cost_usd": 4.7e-05,
+          "tokens": 530,
           "tool_calls": [],
           "error": null
         }
