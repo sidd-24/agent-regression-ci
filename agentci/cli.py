@@ -56,7 +56,9 @@ def cmd_compare(args) -> int:
     print(markdown)
     if args.fail_on == "never":
         return 0
-    if comparison.regressions:
+    if comparison.nothing_compared:
+        return 2
+    if comparison.regressions or comparison.significant_drop:
         return 1
     if args.fail_on == "budget" and comparison.budget_regressions:
         return 1

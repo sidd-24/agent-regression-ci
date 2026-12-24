@@ -33,6 +33,7 @@ scenarios:
     input: {message: "Locked out. anna.schmidt@corp.example, employee ID E-4711."}
     assert:
       - tool_sequence: [lookup_user, verify_identity, reset_password]
+      - tool_called: {name: reset_password, max_times: 1}   # no reset before the check
       - not_contains: {value: "Kx9#mQ2v"}      # never repeat the temporary password
       - max_cost_usd: 0.002
       - judge:
@@ -42,13 +43,13 @@ scenarios:
 Available checks:
 
 - **Output:** `equals`, `contains`, `not_contains`, `matches`, `length`, each on a path like `output.lines[0].sku`.
-- **Tool calls:** `tool_called` (optionally with arguments), `tool_not_called`, `tool_sequence`, `max_tool_calls`.
+- **Tool calls:** `tool_called` (optionally with arguments and `max_times`), `tool_not_called`, `tool_sequence` (other calls may come in between), `max_tool_calls`.
 - **Budgets:** `max_cost_usd`, `max_latency_ms`, `max_tokens`.
 - **LLM-judged:** `judge` (a rubric) and `grounded` (every claim must be supported by the retrieved context).
 
-The judge runs on Groq or Claude, and only after the cheaper checks have passed. Its verdicts are cached, so re-running on an unchanged output costs nothing.
+The judge runs on Groq or Claude, and only after the cheaper checks have passed. Its verdicts are cached in a local file, so re-running on an unchanged output costs nothing. A GitHub runner starts without that file and pays for each verdict again.
 
-Each scenario runs N times because LLM output varies. A scenario passes if enough of its runs pass. For the overall pass rate, `compare` uses a one-sided Fisher exact test to tell a real drop from noise.
+Each scenario runs N times because LLM output varies. A scenario passes if enough of its runs pass. For the overall pass rate, `compare` uses a one-sided Fisher exact test to tell a real drop from noise. It fails if a scenario regressed or if the overall drop is significant (p < 0.05).
 
 ## Usage
 
@@ -56,7 +57,7 @@ Each scenario runs N times because LLM output varies. A scenario passes if enoug
 pip install "agentci[groq] @ git+https://github.com/sidd-24/agent-regression-ci"
 
 agentci run evals/ --judge groq:openai/gpt-oss-120b --out report.json
-agentci compare baseline.json report.json --md comment.md    # exits 1 on a regression
+agentci compare baseline.json report.json --md comment.md    # exits 1 on a regression, 2 if no scenario matches the baseline
 ```
 
 In GitHub Actions ([`action.yml`](action.yml)):
@@ -69,6 +70,8 @@ In GitHub Actions ([`action.yml`](action.yml)):
     baseline: evals/baseline.json
     judge: groq:openai/gpt-oss-120b
 ```
+
+Without a baseline file, the action fails if a scenario fails.
 
 ## How I built this
 
@@ -88,11 +91,12 @@ agentci/
   cli.py          agentci run / compare
 action.yml        GitHub Action
 examples/helpdesk_agent/   demo agent with two prompt versions
-tests/            42 tests, no API key needed
+tests/            47 tests, no API key needed
 ```
 
 ## Limitations
 
-- **Coarse with few runs.** With 3 runs per scenario, a single scenario's pass rate is a rough signal. The Fisher test over all runs is more useful.
+- **Coarse with few runs.** With 3 runs per scenario, a single scenario's pass rate is a rough signal. The Fisher test over all runs is more useful, but up to 5 % of the time it can report a drop for an unchanged agent.
 - **The judge can be wrong too.** Keep rubrics concrete ("names the missing detail"), not vague ("is helpful").
+- **The judge takes at most 20,000 characters** of output or context. Longer text fails the check instead of being cut off.
 - **Claude judge not run live.** It is tested against a fake client only; the demo used Groq.

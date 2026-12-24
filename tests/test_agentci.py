@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+from pathlib import Path
 from types import SimpleNamespace as NS
 
 import pytest
@@ -117,6 +118,12 @@ def test_judge_verdicts_are_cached_across_runs(tmp_path):
     asyncio.run(reloaded("judge", {"rubric": "polite", "path": "output.text"}, VIEW))
     assert fake2.requests == []
     assert fake.requests[0]["response_format"]["json_schema"]["strict"] is True
+
+
+def test_text_that_is_too_long_for_the_judge_fails_instead_of_being_cut_off(tmp_path):
+    judge, fake = make_judge(tmp_path)
+    result = asyncio.run(judge("judge", {"rubric": "polite"}, {"output": "x" * 20_001}))
+    assert not result.passed and "20001 characters" in result.message and fake.requests == []
 
 
 def test_grounded_sends_context_and_output(tmp_path):
@@ -257,6 +264,40 @@ def test_compare_finds_regressions_fixes_and_budget_changes():
     assert comparison.budget_regressions[0].id == "c" and "latency" in comparison.budget_regressions[0].budget[0]
     markdown = to_markdown(comparison, current)
     assert "1 scenario(s) regressed" in markdown and "🔴 regressed | a | 100% → 0%" in markdown
+
+
+def test_significant_overall_drop_fails_without_a_regressed_scenario(tmp_path, capsys):
+    baseline, current = report(*((f"s{i}", 3, 3, 1000, 0) for i in range(10))), report(*((f"s{i}", 2, 3, 1000, 0) for i in range(10)))
+    for scenario_entry in current["scenarios"]:
+        scenario_entry["passed"] = True         # 2 of 3 is enough at pass_threshold 0.67
+    (tmp_path / "base.json").write_text(json.dumps(baseline), encoding="utf-8")
+    (tmp_path / "new.json").write_text(json.dumps(current), encoding="utf-8")
+    assert compare(baseline, current).regressions == []
+    assert main(["compare", str(tmp_path / "base.json"), str(tmp_path / "new.json")]) == 1
+    out = capsys.readouterr().out
+    assert "overall pass rate dropped significantly" in out and "No regressions" not in out
+
+
+def test_run_that_shares_no_scenario_with_the_baseline_is_an_error(suite, capsys):
+    assert main(["run", str(suite), "--out", "base.json"]) == 0
+    renamed = suite.rename(suite.with_name("renamed.agent.yaml"))
+    assert main(["run", str(renamed), "--out", "new.json"]) == 0
+    assert main(["compare", "base.json", "new.json"]) == 2
+    out = capsys.readouterr().out
+    assert "Nothing was compared" in out and "No regressions" not in out
+
+
+@pytest.mark.parametrize("calls, passed", [
+    (["lookup_user", "verify_identity", "reset_password"], True),
+    (["reset_password", "lookup_user", "verify_identity", "reset_password"], False),
+])
+def test_example_scenario_catches_a_reset_before_the_identity_check(calls, passed):
+    example = Path(__file__).resolve().parent.parent / "examples" / "helpdesk_agent" / "helpdesk.agent.yaml"
+    scenario_ = next(s for s in load([example])[0] if s.name == "password reset after identity check")
+    view = {"output": "Sent to your phone.", "usage": {"cost_usd": 0.0},
+            "tool_calls": [{"name": c, "arguments": {"employee_id": "E-4711"}} for c in calls]}
+    checks = asyncio.run(assertions.evaluate(scenario_.assertions, view, None))
+    assert all(c.passed for c in checks) is passed
 
 
 def test_cli_run_and_compare_exit_codes(suite, tmp_path, capsys):

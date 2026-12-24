@@ -13,7 +13,7 @@ inputs:
     required: false
     default: ""
   baseline:
-    description: Baseline report committed to the repository
+    description: Baseline report committed to the repository. Without one, the check fails if a scenario fails.
     required: false
     default: .agentci/baseline.json
   judge:
@@ -57,17 +57,18 @@ runs:
       id: compare
       shell: bash
       run: |
+        failed=$(python -c "import json;print(json.load(open('agentci-report.json', encoding='utf-8'))['summary']['failed'])")
         if [ -f "${{ inputs.baseline }}" ]; then
           set +e
           agentci compare "${{ inputs.baseline }}" agentci-report.json --md agentci-comment.md --fail-on "${{ inputs.fail-on }}"
           status=$?
           set -e
         else
-          echo "No baseline at ${{ inputs.baseline }}; reporting this run only."
-          cp agentci-report.md agentci-comment.md
+          { cat agentci-report.md; echo; echo "No baseline at \`${{ inputs.baseline }}\`, so nothing was compared."; } > agentci-comment.md
           status=0
+          if [ "$failed" != "0" ] && [ "${{ inputs.fail-on }}" != "never" ]; then status=1; fi
         fi
-        python -c "import json;print('failed=' + str(sum(1 for s in json.load(open('agentci-report.json'))['scenarios'] if not s['passed'])))" >> "$GITHUB_OUTPUT"
+        echo "failed=$failed" >> "$GITHUB_OUTPUT"
         cat agentci-comment.md >> "$GITHUB_STEP_SUMMARY"
         echo "status=$status" >> "$GITHUB_OUTPUT"
 

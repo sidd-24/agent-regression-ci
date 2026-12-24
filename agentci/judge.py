@@ -2,8 +2,9 @@
 LLM-as-judge for checks that string matching cannot express ("answers politely and does not
 reveal the password", "every claim is supported by the retrieved context").
 
-Verdicts are cached by (model, prompt), so re-running CI on an unchanged output costs nothing
-and a judge cannot flip a verdict between two runs of the same output.
+Verdicts are cached by (model, prompt), so re-running on an unchanged output costs nothing
+and a judge cannot flip a verdict between two runs of the same output. That needs the cache
+file: a fresh CI runner starts without one and pays for every verdict again.
 
     AGENTCI_JUDGE=groq:openai/gpt-oss-120b         (default provider: groq)
     AGENTCI_JUDGE=anthropic:claude-opus-5-5
@@ -40,7 +41,9 @@ class Verdict(BaseModel):
 
 def _dump(value: Any) -> str:
     text = value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, indent=1, default=str)
-    return text[:MAX_CHARS]
+    if len(text) > MAX_CHARS:    # cutting it off would hide the rest from the judge
+        raise ValueError(f"text has {len(text)} characters, the judge takes at most {MAX_CHARS}; choose a narrower path")
+    return text
 
 
 class LLMJudge:
@@ -79,6 +82,8 @@ class LLMJudge:
                 prompt = f"RUBRIC:\n{spec['rubric']}\n\nOUTPUT:\n{_dump(subject)}"
         except KeyError as exc:
             return Check(assertion, False, f"path {exc} not found in result")
+        except ValueError as exc:
+            return Check(assertion, False, str(exc))
         verdict = await self.verdict(prompt)
         return Check(assertion, verdict.passed, f"judge: {verdict.reason}")
 

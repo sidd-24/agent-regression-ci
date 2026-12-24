@@ -4,6 +4,8 @@ Compares a run against a baseline and decides what counts as a regression.
 - A scenario REGRESSED if it passed in the baseline and fails now.
 - The overall pass rate is compared with a one-sided Fisher exact test, so a drop
   from 29/30 to 27/30 runs is reported as noise and 29/30 to 18/30 as significant.
+  A significant drop counts as a regression even if no single scenario regressed.
+- If no scenario of the run is in the baseline, nothing was compared, and that is an error.
 - Cost and latency are compared per scenario on the median; an increase above the
   tolerance (default 25 %) is flagged as a budget regression.
 """
@@ -52,6 +54,10 @@ class Comparison:
     @property
     def budget_regressions(self) -> list[ScenarioDiff]:
         return [s for s in self.scenarios if s.budget]
+
+    @property
+    def nothing_compared(self) -> bool:
+        return self.current_runs[1] == 0
 
     @property
     def significant_drop(self) -> bool:
@@ -106,8 +112,12 @@ ICONS = {"regressed": "🔴", "fixed": "🟢", "passing": "✅", "failing": "❌
 def to_markdown(comparison: Comparison, current: dict) -> str:
     summary = current["summary"]
     (bp, bn), (cp, cn) = comparison.baseline_runs, comparison.current_runs
-    if comparison.regressions:
+    if comparison.nothing_compared:
+        headline = "🔴 **Nothing was compared: no scenario of this run is in the baseline.** Was a scenario file renamed or moved?"
+    elif comparison.regressions:
         headline = f"🔴 **{len(comparison.regressions)} scenario(s) regressed**"
+    elif comparison.significant_drop:
+        headline = "🔴 **The overall pass rate dropped significantly**"
     elif comparison.budget_regressions:
         headline = f"🟡 **No behaviour regressions, {len(comparison.budget_regressions)} budget regression(s)**"
     else:
