@@ -173,7 +173,7 @@ async def evaluate(assertions: list[dict], view: dict, judge: Callable[[str, dic
             passed, message = DETERMINISTIC[name](spec, view)
         except KeyError as exc:
             passed, message = False, f"path {exc} not found in result"
-        except (TypeError, ValueError, AssertionSpecError) as exc:
+        except (TypeError, ValueError, AttributeError, re.error) as exc:
             passed, message = False, f"invalid spec: {exc}"
         checks.append(Check(name, passed, message))
     if judged:
@@ -183,5 +183,8 @@ async def evaluate(assertions: list[dict], view: dict, judge: Callable[[str, dic
             checks += [Check(name, False, "no judge configured (--judge or AGENTCI_JUDGE)") for name, _ in judged]
         else:
             for name, spec in judged:
-                checks.append(await judge(name, spec if isinstance(spec, dict) else {"rubric": spec}, view))
+                try:
+                    checks.append(await judge(name, spec if isinstance(spec, dict) else {"rubric": spec}, view))
+                except Exception as exc:    # e.g. a rate limit: the other runs and their results must survive
+                    checks.append(Check(name, False, f"no verdict from the judge: {type(exc).__name__}: {exc}"))
     return checks

@@ -91,12 +91,13 @@ agentci/
   cli.py          agentci run / compare
 action.yml        GitHub Action
 examples/helpdesk_agent/   demo agent with two prompt versions
-tests/            47 tests, no API key needed
+tests/            50 tests, no API key needed
 ```
 
 ## Limitations
 
 - **Coarse with few runs.** With 3 runs per scenario, a single scenario's pass rate is a rough signal. The Fisher test over all runs is more useful, but up to 5 % of the time it can report a drop for an unchanged agent.
 - **The judge can be wrong too.** Keep rubrics concrete ("names the missing detail"), not vague ("is helpful").
+- **No verdict counts as a failure.** If the judge is down or hits a rate limit, the check fails and the report names the error, so a red result isn't always the agent's fault.
 - **The judge takes at most 20,000 characters** of output or context. Longer text fails the check instead of being cut off.
 - **Claude judge not run live.** It is tested against a fake client only; the demo used Groq.

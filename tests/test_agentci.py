@@ -84,6 +84,22 @@ def test_judge_is_skipped_when_a_cheap_check_already_failed():
     assert [c.passed for c in checks] == [False, False] and "skipped" in checks[1].message and calls == []
 
 
+@pytest.mark.parametrize("spec", [{"matches": {"pattern": "("}}, {"equals": "confirmed"}])
+def test_badly_written_check_fails_instead_of_stopping_the_run(spec):
+    result = check(spec)
+    assert not result.passed and result.message.startswith("invalid spec")
+
+
+def test_judge_outage_fails_the_run_but_keeps_its_result():
+    async def rate_limited(name, spec, view):
+        raise RuntimeError("rate limit reached")
+
+    scenario = Scenario(name="s", runs=2, assertions=[{"judge": {"rubric": "is polite"}}])
+    result = asyncio.run(run_scenario(scenario, stub_agents.good, rate_limited))
+    assert [r.passed for r in result.runs] == [False, False] and result.runs[0].tokens == 1200
+    assert "no verdict from the judge: RuntimeError: rate limit reached" in result.failures()[0]
+
+
 def test_judge_without_configuration_fails_clearly():
     checks = asyncio.run(assertions.evaluate([{"judge": {"rubric": "polite"}}], VIEW, None))
     assert not checks[0].passed and "no judge configured" in checks[0].message
