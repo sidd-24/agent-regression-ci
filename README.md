@@ -8,6 +8,10 @@ When you change an agent's prompt or model, it can quietly stop doing something 
 
 agentci runs the agent against scenarios written in YAML, several times each, and compares the result with a saved baseline. On a pull request it posts a comment that lists what got worse.
 
+![Agent regression report as a pull request comment: 24 of 24 runs passed before and after, three scenarios got slower](docs/report-comment.png)
+
+*A real report from a [pull request in order-to-erp-agent](https://github.com/sidd-24/order-to-erp-agent/pull/1): the agent still behaves the same, but three scenarios took longer.*
+
 ## Demo
 
 The example service-desk agent (`examples/helpdesk_agent`) has two prompts. v1 states the support policy; v2 is a "shorter, cheaper" prompt that drops it. Both ran on Groq (`openai/gpt-oss-20b`, judged by `qwen/qwen3.8-27b`), 6 scenarios × 3 runs each; v1 is the committed baseline (`examples/helpdesk_agent/baseline.json`).
